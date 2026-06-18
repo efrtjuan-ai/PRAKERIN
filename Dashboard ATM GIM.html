@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Penilaian & Prediksi Tarif Sewa Booth ATM — Pendekatan GIM | Kelompok 6 MPP 2024</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --navy-900:#012234; --navy-800:#012E47; --navy-700:#013D5B; --navy-600:#004A74;
+  --green-700:#15633F; --green-600:#1C7C54; --green-500:#2C9C6C;
+  --gold-700:#C07A22; --gold-600:#DD8E2A; --gold-500:#E9A53D; --gold-400:#F4BA61; --gold-300:#F7CE8C;
+  --paper:#FBF8F1; --paper-2:#F4EDDF; --paper-3:#ECE2CF; --line:#E2D7C2; --line-soft:#EDE5D6;
+  --ink:#19242F; --ink-soft:#45525E; --muted:#7E8893;
+  --shadow-sm:0 1px 2px rgba(1,34,52,.06),0 2px 8px rgba(1,34,52,.05);
+  --shadow-md:0 4px 14px rgba(1,34,52,.08),0 12px 34px rgba(1,34,52,.07);
+  --serif:'Fraunces',Georgia,serif;
+  --sans:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
+  --maxw:1200px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+::selection{background:var(--gold-300);color:var(--navy-900)}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+.tnum{font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}
+
+/* ---------- NAV ---------- */
+.nav{position:sticky;top:0;z-index:100;background:rgba(251,248,241,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav__in{max-width:var(--maxw);margin:0 auto;padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:66px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;color:var(--navy-800)}
+.brand .mk{width:38px;height:38px;border-radius:11px;background:linear-gradient(150deg,var(--navy-700),var(--navy-600));display:flex;align-items:center;justify-content:center;color:var(--gold-400);font-family:var(--serif);font-size:20px;font-weight:600;box-shadow:var(--shadow-sm)}
+.brand .bt{font-size:15px;line-height:1.15}
+.brand .bt small{display:block;font-weight:500;font-size:11px;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
+.nav__links{display:flex;gap:6px;align-items:center}
+.nav__links a{font-size:13.5px;font-weight:600;color:var(--ink-soft);padding:9px 16px;border-radius:100px;border:1px solid transparent;transition:all .2s;cursor:pointer}
+.nav__links a:hover{color:var(--navy-700);background:#fff;border-color:var(--line)}
+.nav__links a.active{background:var(--navy-700);color:#fff;border-color:var(--navy-700)}
+.nav__burger{display:none;background:none;border:1px solid var(--line);border-radius:9px;width:42px;height:38px;cursor:pointer;color:var(--navy-700)}
+
+/* ---------- PAGE SYSTEM ---------- */
+.page{display:none;animation:fade .5s ease}
+.page.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.section{padding:64px 0;position:relative}
+.section.tight{padding:44px 0}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;overflow:hidden;isolation:isolate;color:#fff;
+  background:
+   radial-gradient(1200px 520px at 80% -10%, rgba(233,165,61,.22), transparent 60%),
+   radial-gradient(900px 460px at 4% 0%, rgba(44,156,108,.16), transparent 55%),
+   linear-gradient(165deg,var(--navy-900) 0%, var(--navy-800) 48%, var(--navy-700) 100%);}
+.hero .wrap{padding:56px 28px 96px;position:relative;z-index:2}
+.hero__tag{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-300);border:1px solid rgba(244,186,97,.34);border-radius:100px;padding:7px 15px;background:rgba(244,186,97,.07)}
+.hero h1{font-family:var(--serif);font-weight:500;font-size:clamp(32px,5vw,54px);line-height:1.05;letter-spacing:-.01em;margin:20px 0 16px}
+.hero h1 em{font-style:italic;color:var(--gold-400)}
+.hero__sub{font-size:17px;color:rgba(255,255,255,.82);max-width:620px}
+.hero__sub b{color:#fff;font-weight:600}
+.hero__grid{display:grid;grid-template-columns:1.3fr .9fr;gap:44px;align-items:center}
+.hero__meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.chip{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:rgba(255,255,255,.92);border-radius:9px;padding:9px 13px}
+.chip svg{opacity:.8}
+.headline-card{background:linear-gradient(165deg,rgba(255,255,255,.13),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:30px;backdrop-filter:blur(7px);box-shadow:0 24px 60px rgba(0,0,0,.34);position:relative;overflow:hidden}
+.headline-card::before{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(233,165,61,.5),transparent 68%)}
+.headline-card .label{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-300)}
+.headline-card .big{font-family:var(--serif);font-weight:500;font-size:46px;line-height:1.05;margin:10px 0 6px;color:#fff}
+.headline-card .big small{font-size:18px;color:rgba(255,255,255,.7)}
+.headline-card .desc{font-size:13px;color:rgba(255,255,255,.7)}
+.headline-split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;padding-top:20px;border-top:1px solid rgba(255,255,255,.16)}
+.headline-split .k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:rgba(255,255,255,.6)}
+.headline-split .v{font-family:var(--serif);font-size:24px;color:var(--gold-300);margin-top:3px}
+.headline-split .v small{font-size:12px;color:rgba(255,255,255,.7)}
+.hero__scape{position:absolute;left:0;right:0;bottom:0;z-index:1;line-height:0;opacity:.9}
+.hero__scape svg{width:100%;height:auto;display:block}
+
+/* ---------- ELEMENTS ---------- */
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--green-600);margin-bottom:14px}
+.eyebrow .num{width:26px;height:26px;border-radius:50%;background:var(--paper-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--gold-700);font-family:var(--serif);font-size:13px}
+.h2{font-family:var(--serif);font-weight:500;font-size:clamp(26px,3.6vw,40px);line-height:1.08;letter-spacing:-.01em;color:var(--navy-800)}
+.h2 em{font-style:italic;color:var(--gold-600)}
+.lead{font-size:16px;color:var(--ink-soft);max-width:680px;margin-top:12px}
+.section-head{margin-bottom:34px}
+
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.metric{background:#fff;border:1px solid var(--line);border-radius:15px;padding:22px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden;transition:transform .25s,box-shadow .25s}
+.metric:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.metric .ico{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.metric.m-navy .ico{background:rgba(0,74,116,.1);color:var(--navy-600)}
+.metric.m-green .ico{background:rgba(44,156,108,.13);color:var(--green-600)}
+.metric.m-gold .ico{background:rgba(233,165,61,.16);color:var(--gold-700)}
+.metric .k{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.metric .v{font-family:var(--serif);font-weight:500;font-size:29px;color:var(--navy-800);margin-top:6px;line-height:1.05;font-variant-numeric:tabular-nums}
+.metric .sub{font-size:12px;color:var(--ink-soft);margin-top:4px}
+
+.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:24px;box-shadow:var(--shadow-sm)}
+.callout{background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold-500);border-radius:13px;padding:22px 24px;box-shadow:var(--shadow-sm)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.block-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden}
+.block-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px}
+.block-card.b1::before{background:var(--green-600)}
+.block-card.b2::before{background:var(--navy-600)}
+.block-card.b3::before{background:var(--gold-500)}
+.block-card h4{font-family:var(--serif);font-weight:600;font-size:18px;color:var(--navy-800);margin-bottom:8px}
+.block-card p{font-size:14px;color:var(--ink-soft)}
+.chart-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:22px 22px 16px;box-shadow:var(--shadow-sm)}
+.chart-card .ct{font-family:var(--serif);font-weight:600;font-size:17px;color:var(--navy-800)}
+.chart-card .cs{font-size:13px;color:var(--muted);margin-bottom:14px}
+.chart-box{position:relative;height:280px}
+
+.bg-paper2{background:var(--paper-2);border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)}
+
+/* ---------- TABLE ---------- */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-sm);background:#fff}
+table.dt{width:100%;border-collapse:collapse;font-size:13.5px}
+.dt th{background:var(--navy-800);color:#fff;font-weight:600;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;padding:13px 14px;text-align:left;white-space:nowrap;cursor:pointer;user-select:none;position:sticky;top:0}
+.dt th:hover{background:var(--navy-700)}
+.dt th .ar{opacity:.45;font-size:10px;margin-left:3px}
+.dt td{padding:11px 14px;border-top:1px solid var(--line-soft);color:var(--ink-soft);vertical-align:top}
+.dt td:first-child{font-weight:600;color:var(--ink)}
+.dt tr:hover td{background:rgba(233,165,61,.06)}
+.dt .num{text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:7px}
+.badge.ramai{background:rgba(44,156,108,.14);color:var(--green-700)}
+.badge.sedang{background:rgba(221,142,42,.16);color:var(--gold-700)}
+.badge.sepi{background:rgba(0,74,116,.1);color:var(--navy-700)}
+.badge.na{background:var(--paper-3);color:var(--muted)}
+
+/* ---------- TABS / TOGGLE ---------- */
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{font-size:13.5px;font-weight:600;padding:10px 18px;border-radius:100px;border:1px solid var(--line);background:#fff;color:var(--ink-soft);cursor:pointer;transition:all .2s}
+.tab:hover{border-color:var(--green-500);color:var(--green-700)}
+.tab.active{background:var(--navy-700);border-color:var(--navy-700);color:#fff}
+
+/* ---------- CALCULATOR ---------- */
+.calc-grid{display:grid;grid-template-columns:340px 1fr;gap:26px;align-items:start}
+.calc-panel{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-sm);overflow:hidden;position:sticky;top:84px}
+.calc-panel h3{background:var(--navy-800);color:#fff;font-family:var(--serif);font-weight:600;font-size:15px;padding:15px 20px;display:flex;align-items:center;gap:9px}
+.calc-panel .pp{padding:18px 20px}
+.fgrp{margin-bottom:15px}
+.fgrp:last-child{margin-bottom:0}
+.fgrp label{display:block;font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:6px}
+.fgrp input,.fgrp select{width:100%;font-family:var(--sans);font-size:14px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);transition:border .2s}
+.fgrp input:focus,.fgrp select:focus{outline:none;border-color:var(--green-500);background:#fff}
+.fgrp .hint{font-size:11.5px;color:var(--muted);margin-top:5px}
+.fsub{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-700);margin:18px 0 12px;padding-top:14px;border-top:1px dashed var(--line)}
+.fsub:first-child{margin-top:0;padding-top:0;border-top:none}
+
+.param-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.param{background:var(--paper-2);border:1px solid var(--line);border-radius:12px;padding:15px}
+.param .k{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.param .v{font-family:var(--serif);font-size:21px;color:var(--navy-800);margin-top:4px;font-variant-numeric:tabular-nums}
+.param .v small{font-size:12px;color:var(--ink-soft)}
+
+.result-hero{border-radius:16px;padding:26px 28px;color:#fff;position:relative;overflow:hidden;margin-bottom:20px}
+.result-hero.gim{background:linear-gradient(150deg,var(--green-700),var(--green-500))}
+.result-hero.sewa{background:linear-gradient(150deg,var(--navy-800),var(--navy-600))}
+.result-hero .rl{font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.result-hero .rv{font-family:var(--serif);font-weight:500;font-size:42px;line-height:1.1;margin-top:8px}
+.result-hero .rv small{font-size:18px;opacity:.8}
+
+.steps{display:flex;flex-direction:column;gap:2px}
+.step-row{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line-soft);font-size:14px}
+.step-row .sl{color:var(--ink-soft)}
+.step-row .sl b{color:var(--ink)}
+.step-row .sv{font-variant-numeric:tabular-nums;font-weight:600;color:var(--navy-800);white-space:nowrap}
+.step-row.total{border-top:2px solid var(--navy-700);border-bottom:none;margin-top:6px;padding-top:13px}
+.step-row.total .sl{font-weight:700;color:var(--ink)}
+.step-row.total .sv{color:var(--green-700);font-size:15px}
+.formula{font-family:var(--serif);font-size:14px;background:var(--paper-2);border:1px dashed var(--line);border-radius:10px;padding:14px 16px;color:var(--navy-800);margin:14px 0;overflow-x:auto}
+.calc-tabs{display:flex;gap:8px;margin-bottom:22px}
+
+/* ---------- ABOUT / TEAM ---------- */
+.photo-slot{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow-md);background:linear-gradient(150deg,var(--navy-800),var(--navy-600));aspect-ratio:16/8;display:flex;align-items:center;justify-content:center}
+.photo-slot img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-ph{text-align:center;color:rgba(255,255,255,.78);padding:30px}
+.photo-ph .ic{width:60px;height:60px;margin:0 auto 14px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;color:var(--gold-300)}
+.photo-ph b{color:#fff;font-weight:600;font-size:16px;display:block;margin-bottom:5px;font-family:var(--serif)}
+.photo-ph span{font-size:13px}
+.photo-ph code{background:rgba(255,255,255,.12);padding:2px 7px;border-radius:5px;font-size:12px;color:var(--gold-300)}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:8px}
+.member{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow-sm);display:flex;gap:14px;align-items:center;transition:transform .2s,box-shadow .2s}
+.member:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.member .av{width:48px;height:48px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:600;font-size:18px;color:#fff}
+.member .mi{min-width:0}
+.member .mn{font-weight:600;font-size:14px;color:var(--navy-800);line-height:1.25}
+.member .nim{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:3px}
+.member .role{font-size:11.5px;color:var(--green-700);font-weight:600;margin-top:4px}
+.lead-card{display:flex;gap:18px;align-items:center;background:linear-gradient(150deg,var(--paper-2),#fff);border:1px solid var(--line);border-left:4px solid var(--gold-500);border-radius:14px;padding:22px 24px;box-shadow:var(--shadow-sm)}
+.lead-card .av{width:58px;height:58px;flex:none;border-radius:50%;background:linear-gradient(150deg,var(--navy-700),var(--navy-600));display:flex;align-items:center;justify-content:center;color:var(--gold-300);font-family:var(--serif);font-weight:600;font-size:22px}
+.lead-card .lt{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lead-card .ln{font-family:var(--serif);font-weight:600;font-size:20px;color:var(--navy-800);margin-top:2px}
+
+/* ---------- FOOTER ---------- */
+.footer{background:var(--navy-900);color:rgba(255,255,255,.7);padding:40px 0;text-align:center;font-size:13px;margin-top:20px}
+.footer b{color:#fff}
+.footer .fl{color:var(--gold-300)}
+
+/* ---------- RESPONSIVE ---------- */
+@media(max-width:920px){
+  .hero__grid{grid-template-columns:1fr;gap:30px}
+  .calc-grid{grid-template-columns:1fr}
+  .calc-panel{position:static}
+  .metric-grid{grid-template-columns:1fr 1fr}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .param-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:680px){
+  .nav__links{position:fixed;top:66px;left:0;right:0;flex-direction:column;background:var(--paper);border-bottom:1px solid var(--line);padding:14px 20px;gap:6px;display:none}
+  .nav__links.open{display:flex}
+  .nav__links a{padding:12px 16px}
+  .nav__burger{display:flex;align-items:center;justify-content:center}
+  .metric-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav class="nav">
+  <div class="nav__in">
+    <div class="brand">
+      <div class="mk">A</div>
+      <div class="bt">ATM Valuation Hub<small>GIM Approach · MPP 2024</small></div>
+    </div>
+    <button class="nav__burger" id="burger" aria-label="Menu">☰</button>
+    <div class="nav__links" id="navlinks">
+      <a data-page="beranda" class="active">Beranda</a>
+      <a data-page="tentang">Tentang Kami</a>
+      <a data-page="kalkulator">Kalkulator GIM</a>
+      <a data-page="database">Database</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ PAGE: BERANDA ============ -->
+<div class="page show" id="page-beranda">
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero__grid">
+        <div>
+          <span class="hero__tag">Pendekatan Pendapatan · Gross Income Multiplier</span>
+          <h1>Penilaian &amp; Prediksi<br>Tarif Sewa <em>Booth ATM</em></h1>
+          <p class="hero__sub">Aplikasi penilaian kelayakan nilai sewa <b>space/booth ATM</b> berdasarkan karakteristik fisik, lokasi, dan data pasar pembanding — menggunakan metode <b>GIM (Gross Income Multiplier)</b>.</p>
+          <div class="hero__meta">
+            <span class="chip">📚 Prakerin Kelas MPP42</span>
+            <span class="chip">🎓 Universitas Gadjah Mada · Sekolah Vokasi</span>
+            <span class="chip">👥 Kelompok 6 · 13 Anggota</span>
+          </div>
+        </div>
+        <div class="headline-card">
+          <div class="label">Baseline GIM Pasar (Setelah IQR)</div>
+          <div class="big">2,44<small> ×</small></div>
+          <div class="desc">Lokasi Ramai · pengali pendapatan kotor tahunan terhadap nilai aset</div>
+          <div class="headline-split">
+            <div><div class="k">Lokasi Sedang</div><div class="v">1,70<small>×</small></div></div>
+            <div><div class="k">Lokasi Sepi</div><div class="v">2,86<small>×</small></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hero__scape" aria-hidden="true">
+      <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 120 L0 70 Q 360 30 720 60 T 1440 50 L1440 120 Z" fill="rgba(1,34,52,.55)"/><path d="M0 120 L0 92 Q 420 58 860 82 T 1440 78 L1440 120 Z" fill="rgba(1,34,52,.85)"/></svg>
+    </div>
+  </header>
+
+  <section class="section tight">
+    <div class="wrap">
+      <div class="metric-grid" id="berandaMetrics"></div>
+    </div>
+  </section>
+
+  <section class="section bg-paper2">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow"><span class="num">01</span> Konsep Metode</span>
+        <h2 class="h2">Apa itu <em>Gross Income Multiplier</em>?</h2>
+        <p class="lead">GIM adalah metode penilaian aset penghasil pendapatan yang memperkirakan nilai pasar berdasarkan pendapatan kotor tahunan. Termasuk income approach, namun lebih sederhana karena tidak merinci biaya operasional atau tingkat kapitalisasi.</p>
+      </div>
+      <div class="grid-3">
+        <div class="block-card b1"><h4>Rumus Inti</h4><p>Nilai Aset = GIM × Pendapatan Kotor. Sebaliknya, Tarif Sewa Wajar = Nilai Booth ATM ÷ GIM Pasar.</p></div>
+        <div class="block-card b2"><h4>Komponen</h4><p>Harga pasar aset pembanding, pendapatan kotor (sewa/layanan/penggunaan fasilitas), serta minimal 30 data pembanding sesuai ketentuan penugasan.</p></div>
+        <div class="block-card b3"><h4>Penyesuaian</h4><p>Tarif disesuaikan dengan tujuan penggunaan dan periodisasi pembayaran (mengacu PMK No. 115/PMK.06/2020) untuk memperoleh tarif sewa wajar.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow"><span class="num">02</span> Ringkasan Data</span>
+        <h2 class="h2">Sebaran data pembanding</h2>
+        <p class="lead">Ringkasan visual dari basis data pembanding ATM pasar dan ATM lingkungan UGM yang menjadi dasar perhitungan GIM.</p>
+      </div>
+      <div class="grid-2">
+        <div class="chart-card"><div class="ct">Baseline GIM per Tingkat Mobilitas</div><div class="cs">Nilai pengali pasar setelah pembersihan outlier (metode IQR)</div><div class="chart-box"><canvas id="chGimMob"></canvas></div></div>
+        <div class="chart-card"><div class="ct">Distribusi Mobilitas Lokasi ATM Pasar</div><div class="cs">Klasifikasi traffic/keramaian lokasi objek pembanding</div><div class="chart-box"><canvas id="chMob"></canvas></div></div>
+        <div class="chart-card"><div class="ct">Sebaran Tarif Sewa Tahunan — ATM Pasar</div><div class="cs">Jumlah objek per rentang tarif sewa (Rp/tahun)</div><div class="chart-box"><canvas id="chTarif"></canvas></div></div>
+        <div class="chart-card"><div class="ct">Nilai ATM vs Tarif Sewa — Lingkungan UGM</div><div class="cs">Perbandingan nilai booth ATM terhadap harga sewa tahunan</div><div class="chart-box"><canvas id="chUgm"></canvas></div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ PAGE: TENTANG KAMI ============ -->
+<div class="page" id="page-tentang">
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow"><span class="num">★</span> About Us</span>
+        <h2 class="h2">Tentang <em>Kelompok 6</em></h2>
+        <p class="lead">Dashboard ini disusun untuk melengkapi tugas akhir mata kuliah <b>Praktik Kerja Industri (Prakerin)</b> Kelas MPP42, Program Studi Manajemen &amp; Penilaian Properti, Sekolah Vokasi Universitas Gadjah Mada.</p>
+      </div>
+
+      <div class="photo-slot" style="margin-bottom:26px">
+        <img id="groupPhoto" src="foto_kelompok.jpg" alt="Foto Kelompok 6" onerror="this.style.display='none';document.getElementById('photoPh').style.display='block'">
+        <div class="photo-ph" id="photoPh">
+          <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 15-4-4-7 7"/></svg></div>
+          <b>Foto Kelompok (13 Orang)</b>
+          <span>Letakkan file foto bernama <code>foto_kelompok.jpg</code> di folder yang sama dengan file ini, lalu refresh halaman.</span>
+        </div>
+      </div>
+
+      <div class="lead-card" style="margin-bottom:30px">
+        <div class="av">AL</div>
+        <div>
+          <div class="lt">Dosen Pembimbing</div>
+          <div class="ln">Agung Laksana, S.E., M.Ec.Dev., MAPPI (Cert.)</div>
+        </div>
+      </div>
+
+      <span class="eyebrow"><span class="num">13</span> Anggota Kelompok</span>
+      <div class="team-grid" id="teamGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ PAGE: KALKULATOR ============ -->
+<div class="page" id="page-kalkulator">
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow"><span class="num">⚙</span> Aplikasi Interaktif</span>
+        <h2 class="h2">Kalkulator <em>GIM</em> &amp; Prediksi Sewa</h2>
+        <p class="lead">Tentukan kelayakan nilai sewa booth ATM sesuai karakteristik fisik dan lokasi. Atur parameter di panel kiri — hasil pada kedua kalkulator diperbarui otomatis.</p>
+      </div>
+
+      <div class="param-grid" id="paramGrid"></div>
+
+      <div class="calc-grid">
+        <!-- INPUT PANEL -->
+        <div class="calc-panel">
+          <h3>📥 Parameter Objek</h3>
+          <div class="pp">
+            <div class="fsub">Data Fisik &amp; Bangunan</div>
+            <div class="fgrp"><label>Luas Lantai ATM (m²)</label><input type="number" id="i_luasAtm" value="2" step="0.5" min="0.1"></div>
+            <div class="fgrp"><label>Luas Bangunan Gedung Induk (m²)</label><input type="number" id="i_luasBgn" value="100" step="10" min="1"></div>
+            <div class="fgrp"><label>Jumlah Lantai Gedung</label><input type="number" id="i_lantai" value="1" step="1" min="1"></div>
+            <div class="fgrp"><label>Luas Tanah Total Gedung (m²)</label><input type="number" id="i_luasTanah" value="150" step="10" min="1"></div>
+            <div class="fgrp"><label>Klasifikasi Jenis Bangunan Induk</label>
+              <select id="i_jenisBgn">
+                <option value="25">Rumah Tinggal Sederhana (25 Tahun)</option>
+                <option value="35">Rumah Menengah (35 Tahun)</option>
+                <option value="45" selected>Gedung ≤ 4 Lantai (45 Tahun)</option>
+                <option value="55">Gedung &gt; 4 Lantai (55 Tahun)</option>
+              </select>
+              <div class="hint" id="h_efektif"></div>
+            </div>
+
+            <div class="fsub">Nilai Pasar &amp; Biaya</div>
+            <div class="fgrp"><label>Harga Pasar Tanah per m² (Rp)</label><input type="number" id="i_hargaTanah" value="5000000" step="500000" min="0"></div>
+            <div class="fgrp"><label>Harga BTB Bangunan Baru per m² (Rp)</label><input type="number" id="i_btb" value="4000000" step="500000" min="0"></div>
+            <div class="fgrp"><label>Tahun Bangunan Didirikan</label><input type="number" id="i_tahun" value="2016" min="1980" max="2026">
+              <div class="hint" id="h_depr"></div>
+            </div>
+
+            <div class="fsub">Penyesuaian Karakteristik</div>
+            <div class="fgrp"><label>Tingkat Mobilitas / Traffic</label>
+              <select id="i_mobilitas"><option>Ramai</option><option selected>Sedang</option><option>Sepi</option></select>
+            </div>
+            <div class="fgrp"><label>Jenis Mesin ATM</label>
+              <select id="i_jenisAtm"><option>Setor Tarik (CRM)</option><option>Tarik Tunai Saja</option></select>
+            </div>
+            <div class="fgrp"><label>Jarak ke Jalan Utama (meter)</label><input type="number" id="i_jarak" value="10" min="0"></div>
+          </div>
+        </div>
+
+        <!-- RESULTS -->
+        <div>
+          <div class="calc-tabs">
+            <button class="tab active" data-ctab="gim">📊 Hitung Nilai GIM</button>
+            <button class="tab" data-ctab="sewa">💰 Prediksi Harga Sewa</button>
+          </div>
+
+          <!-- TAB GIM -->
+          <div id="ctab-gim">
+            <div class="grid-2" style="margin-bottom:20px">
+              <div class="fgrp card" style="margin:0"><label>Harga Sewa Tahunan Eksisting / Aktual (Rp)</label><input type="number" id="i_sewaK1" value="20000000" step="1000000" min="1000000"></div>
+              <div class="fgrp card" style="margin:0"><label>Status Kontrak Sewa Eksisting</label><select id="i_listrikK1"><option>Include Listrik</option><option>Tidak Include Listrik</option></select></div>
+            </div>
+            <div class="result-hero gim">
+              <div class="rl">📈 Indikasi Nilai GIM Objek</div>
+              <div class="rv" id="r_gim">—</div>
+            </div>
+            <div class="card">
+              <div class="ct" style="font-family:var(--serif);font-weight:600;font-size:17px;color:var(--navy-800);margin-bottom:6px">Alur Perhitungan Pembilang (Nilai Booth ATM)</div>
+              <div class="steps" id="gimSteps"></div>
+              <div class="formula" id="gimFormula"></div>
+            </div>
+          </div>
+
+          <!-- TAB SEWA -->
+          <div id="ctab-sewa" style="display:none">
+            <div class="grid-3" style="margin-bottom:20px">
+              <div class="fgrp card" style="margin:0"><label>Metode GIM Pasar</label><select id="i_metode"><option value="auto">Otomatis (dari Mobilitas)</option><option value="manual">Input Manual</option></select></div>
+              <div class="fgrp card" style="margin:0"><label>Angka GIM Pasar</label><input type="number" id="i_gimVal" value="1.7043" step="0.1" min="0.1"></div>
+              <div class="fgrp card" style="margin:0"><label>Fasilitas Listrik</label><select id="i_listrikK2"><option>Include Listrik</option><option>Tidak Include Listrik</option></select></div>
+            </div>
+            <div class="result-hero sewa">
+              <div class="rl">💵 Estimasi Tarif Sewa Wajar (per Tahun)</div>
+              <div class="rv" id="r_sewa">—</div>
+            </div>
+            <div class="card" style="margin-bottom:18px">
+              <div class="ct" style="font-family:var(--serif);font-weight:600;font-size:17px;color:var(--navy-800);margin-bottom:6px">Langkah Perhitungan Tarif</div>
+              <div class="steps" id="sewaSteps"></div>
+              <div class="formula" id="sewaFormula"></div>
+            </div>
+            <div class="callout">
+              <b style="color:var(--navy-800);font-family:var(--serif);font-size:16px">💡 Mengapa GIM Variatif?</b>
+              <p style="font-size:13.5px;color:var(--ink-soft);margin-top:8px">Baseline pasar: <b>Ramai 2,4430</b> · <b>Sedang 1,7043</b> · <b>Sepi 2,8581</b>. Lokasi <b>sepi</b> berGIM tinggi karena biaya fisik ATM relatif konstan namun sewa sangat murah sehingga rasio melonjak. Lokasi <b>ramai</b> tetap tinggi karena nilai tanah/properti sangat mahal. Lokasi <b>sedang</b> paling efisien — nilai properti dan sewa saling mengimbang proporsional.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ PAGE: DATABASE ============ -->
+<div class="page" id="page-database">
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow"><span class="num">▦</span> Basis Data</span>
+        <h2 class="h2">Database <em>Pembanding</em></h2>
+        <p class="lead">Kumpulan data objek pembanding ATM yang menjadi dasar perhitungan GIM. Klik judul kolom untuk mengurutkan, atau gunakan kotak pencarian untuk menyaring.</p>
+      </div>
+
+      <div class="tabs" style="margin-bottom:22px">
+        <button class="tab active" data-dtab="pasar">ATM Pasar / Komersial (59)</button>
+        <button class="tab" data-dtab="ugm">ATM Lingkungan UGM (11)</button>
+      </div>
+
+      <div class="metric-grid" id="dbMetrics" style="margin-bottom:24px"></div>
+
+      <div style="margin-bottom:16px;max-width:360px">
+        <input type="text" id="dbSearch" placeholder="🔍 Cari nama, lokasi, atau jenis ATM..." style="width:100%;font-size:14px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:#fff">
+      </div>
+
+      <div class="tbl-wrap"><table class="dt" id="dbTable"><thead></thead><tbody></tbody></table></div>
+      <p style="font-size:12px;color:var(--muted);margin-top:12px" id="dbCount"></p>
+    </div>
+  </section>
+</div>
+
+<footer class="footer">
+  <div class="wrap">
+    <b>ATM Valuation Hub</b> — Penilaian &amp; Prediksi Tarif Sewa Booth ATM (Pendekatan GIM)<br>
+    Kelompok 6 · Prakerin Kelas MPP42 · <span class="fl">Manajemen &amp; Penilaian Properti — Sekolah Vokasi UGM</span><br>
+    <span style="font-size:11.5px;opacity:.6">Dosen Pembimbing: Agung Laksana, S.E., M.Ec.Dev., MAPPI (Cert.) · 2024/2025</span>
+  </div>
+</footer>
+
+<script>
+const ATM_DATA = {"pasar": [{"No": 1.0, "Pencari": "Kaka", "Nama": "SPBU 43.552.18 Jombor Mandiri ", "Alamat": "Jl. Ring Road Utara No.81, Mlati Krajan, Sendangadi, Kec. Mlati, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55284", "Koordinat": "-7.747151,110.3535521", "Tarif": 24000000.0, "Jenis": "Setor Tarik", "Fasilitas": "Daya listrik:1300W", "Mobilitas": "Sedang", "LuasATM": 1.0, "LuasBangunan": 409.985, "LuasTanah": 409.985, "Tahun": 2017.0, "NilaiBooth": 6136000, "GIM": 0.2556666667}, {"No": 2.0, "Pencari": "Aura", "Nama": "SPBU Pertamina Tugu 44.552.15", "Alamat": "Jl. A.M. Sangaji No.14, Cokrodiningratan, Kec. Jetis, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55233", "Koordinat": "-7.7816928293707495, 110.36740310162374", "Tarif": 12500000.0, "Jenis": "Setor Tarik", "Fasilitas": "Daya Listrik: 2200watt", "Mobilitas": "Ramai", "LuasATM": 4.0, "LuasBangunan": 90.0, "LuasTanah": 90.0, "Tahun": 2008.0, "NilaiBooth": 102144000, "GIM": 8.17152}, {"No": 3.0, "Pencari": "Aura", "Nama": "SPBU Pertamina Bener Tegalrejo 44.552.11", "Alamat": "Jl. Kyai Mojo No.52, Bener, Tegalrejo, Kota Yogyakarta, DIY", "Koordinat": "-7.7812997939977375, 110.35207205206174", "Tarif": 12500000.0, "Jenis": "Tarik Tunai", "Fasilitas": "Daya Listrik: 2300watt", "Mobilitas": "Ramai", "LuasATM": 16.0, "LuasBangunan": 289, "LuasTanah": 289, "Tahun": 2012.0, "NilaiBooth": 127701333.3, "GIM": 10.21610667}, {"No": 4.0, "Pencari": "Karin", "Nama": "ATM BSI Poliklinik Rawat Jalan PKU Muhammadiyah", "Alamat": "Jl. KH. Ahmad Dahlan No.12, Ngupasan, Kec. Gondomanan, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55122", "Koordinat": "-7.801200110354126, 110.36263708899463", "Tarif": 25000000.0, "Jenis": "Setor Tunai", "Fasilitas": "Include listrik", "Mobilitas": "Ramai", "LuasATM": 2.0, "LuasBangunan": 309.6, "LuasTanah": 174.21, "Tahun": 2010.0, "NilaiBooth": null, "GIM": null}, {"No": 5.0, "Pencari": "Karin", "Nama": "ATM Danamon SPBU Manahan 43.571.01", "Alamat": "SPBU Manahan, Jl. Adi Sucipto No.01 43.571, Kerten, Kec. Laweyan, Kota Surakarta, Jawa Tengah 57139", "Koordinat": "-7.55429446210393, 110.79858505871438", "Tarif": 17000000.0, "Jenis": "Tarik Tunai", "Fasilitas": "Include listrik", "Mobilitas": "Ramai", "LuasATM": 3.0, "LuasBangunan": 182.71, "LuasTanah": 182.71, "Tahun": 2013.0, "NilaiBooth": 5451605.9, "GIM": 0.3206827}, {"No": 6.0, "Pencari": "Karin", "Nama": "SPBU Pertamina Terban 44.552.06", "Alamat": "Jl. C. Simanjuntak No.31a, Terban, Kec. Gondokusuman, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55223", "Koordinat": "-7.781990919071305, 110.37223657483716", "Tarif": 11000000.0, "Jenis": "Tarik Tunai", "Fasilitas": "Include listrik", "Mobilitas": "Sedang", "LuasATM": 2.0, "LuasBangunan": 407.86, "LuasTanah": 203.93, "Tahun": 2012.0, "NilaiBooth": 9880000, "GIM": 0.8981818182}, {"No": 7.0, "Pencari": "Aidea", "Nama": "SPBU Pertamina 44.552.16 Munggur", "Alamat": "Jl. Munggur, Demangan, Kec. Gondokusuman, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55221", "Koordinat": "-7.785340531128887, 110.38798682883537", "Tarif": 15000000.0, "Jenis": "tarik tunai, setor tunai dan pembayaran lainnya", "Fasilitas": "belum Include listrik", "Mobilitas": "Sedang", "LuasATM": 4.0, "LuasBangunan": 199.0, "LuasTanah": 199, "Tahun": 2010.0, "NilaiBooth": 6234666.667, "GIM": 0.4156444444}, {"No": 8.0, "Pencari": "Aidea", "Nama": "SPBU Jl Kaliurang", "Alamat": "Pertamina A3c (Sinduharjo), Jl. Kaliurang No.8, Tambakan, Sinduharjo, Kec. Ngaglik, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55581", "Koordinat": "-7.735930420270776, 110.3945168846585", "Tarif": 20000000.0, "Jenis": "tarik tunai, setor tunai dan pembayaran lainnya", "Fasilitas": "Include listrik", "Mobilitas": "Ramai", "LuasATM": 6.0, "LuasBangunan": 340.0, "LuasTanah": 340, "Tahun": 2007.0, "NilaiBooth": 7656000, "GIM": 0.3828}, {"No": 9.0, "Pencari": "Aidea", "Nama": "ATM Mandiri SPBU Sidomoyo", "Alamat": "Pertamina 44.555.06, Jl. Ngapak - Kentheng, Area Sawah, Sidomoyo, Kec. Godean, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55264", "Koordinat": "-7.773479888300186, 110.31499437116462", "Tarif": 15000000.0, "Jenis": "tarik tunai, setor tunai, cek saldo, transfer", "Fasilitas": "Tidak include listrik", "Mobilitas": "Sedang", "LuasATM": 2.25, "LuasBangunan": 265.0, "LuasTanah": 265, "Tahun": 2012.0, "NilaiBooth": 4176000, "GIM": 0.2784}, {"No": 10.0, "Pencari": "Aidea", "Nama": "SPBU Pertamina 44.555.21 Bokoharjo ", "Alamat": "Jalan Piyungan - Prambanan KM. 6, Madurejo, Piyungan, Potrojayan, Madurejo, Kec. Prambanan, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55572", "Koordinat": "-7.788275222135445, 110.48252049815238", "Tarif": 10000000.0, "Jenis": "tarik tunai, setor tunai, pembayaran lainnya", "Fasilitas": "Include listrik", "Mobilitas": "Sedang", "LuasATM": 4, "LuasBangunan": 555.75, "LuasTanah": 555.75, "Tahun": 2012.0, "NilaiBooth": 7424000, "GIM": 0.7424}, {"No": 11.0, "Pencari": "Aidea", "Nama": "SPBU Pertamina 44.552.04 Adisucipto", "Alamat": "Jl. Raya Solo - Yogyakarta No.KM. 9, Karangploso, Maguwoharjo, Kec. Depok, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55281", "Koordinat": "-7.783138970080796, 110.43637911349387", "Tarif": 20000000.0, "Jenis": "atm tarik tunai setor tunai pembayaran lainnya", "Fasilitas": "Include listrik", "Mobilitas": "Ramai", "LuasATM": 6, "LuasBangunan": 56.1, "LuasTanah": 56.1, "Tahun": 2012.0, "NilaiBooth": 11136000, "GIM": 0.5568}, {"No": 12.0, "Pencari": "Vanda", "Nama": "ATM BCA SPBU Pertamina Tegalrejo 41.552.02", "Alamat": "Jl. HOS Cokroaminoto No.199, Tegalrejo, Kec. Tegalrejo, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55244", "Koordinat": "-7.785537,110.353019", "Tarif": 21000000.0, "Jenis": "Setor&Tarik Tunai", "Fasilitas": "Tidak include listrik", "Mobilitas": "Sedang", "LuasATM": 2, "LuasBangunan": 285.0, "LuasTanah": 285.0, "Tahun": 2006.0, "NilaiBooth": 2226666.667, "GIM": 0.106031746}, {"No": 13.0, "Pencari": "Khenya", "Nama": "Pertamina Gas Station 44.571.17 Pasar Kliwon", "Alamat": "Jl. Kapten Mulyadi No.219, Ps. Kliwon, Kec. Ps. Kliwon, Kota Surakarta, Jawa Tengah 57118", "Koordinat": "-7.5789336,110.8310743", "Tarif": 22000000.0, "Jenis": "Setor&Tarik Tunai", "Fasilitas": "Include liatrik 2200 watt", "Mobilitas": "Sedang", "LuasATM": 4.0, "LuasBangunan": 678.6, "LuasTanah": 678.6, "Tahun": 2005.0, "NilaiBooth": 32648192.4, "GIM": 1.484008745}, {"No": 14.0, "Pencari": "Khenya", "Nama": "SPBU Pertamina 44.571.28 Pedaringan", "Alamat": "Jl. Ki Hajar Dewantara, Jebres, Kec. Jebres, Kota Surakarta, Jawa Tengah 57126, I", "Koordinat": "-7.5564522,110.851084", "Tarif": 18000000.0, "Jenis": "Setor&Tarik Tunai", "Fasilitas": "Include liatrik 100 watt", "Mobilitas": "Ramai", "LuasATM": 4.0, "LuasBangunan": 200, "LuasTanah": 200, "Tahun": 2018.0, "NilaiBooth": 51006692.53, "GIM": 2.833705141}, {"No": 15.0, "Pencari": "Khenya", "Nama": "Pertamina 44.571.19 Sekar Pace", "Alamat": "Jl. Ir. Sutami No.11, Jebres, Kec. Jebres, Kota Surakarta, Jawa Tengah 57126, Indonesia", "Koordinat": "-7.5594236,110.8485747", "Tarif": 13333333.0, "Jenis": "Setor&Tarik Tunai", "Fasilitas": "Include liatrik 2300 watt", "Mobilitas": "Sedang", "LuasATM": 4, "LuasBangunan": 40.01, "LuasTanah": 40.01, "Tahun": 2009.0, "NilaiBooth": 42758500.13, "GIM": 3.20688759}, {"No": 16.0, "Pencari": "Juan", "Nama": "Kios Klaten", "Alamat": "Jl. Nasional 15, Klaten", "Koordinat": "-7.726108729224143, 110.55244291435667", "Tarif": 11000000.0, "Jenis": "Booth", "Fasilitas": "Belum Include listrik", "Mobilitas": "Ramai", "LuasATM": 9.0, "LuasBangunan": 373.0, "LuasTanah": 373, "Tahun": 2019.0, "NilaiBooth": 23046000, "GIM": 2.095090909}, {"No": 17.0, "Pencari": "Juan", "Nama": "SPBU Imogiri Timur 44.557.01", "Alamat": "DSN. Jati, Istimewa Yogyakart, Wonokromo, Pleret, Jati, Wonokromo, Kec. Pleret, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55791", "Koordinat": "-7.864892133602304, 110.38960358760401", "Tarif": 7000000.0, "Jenis": "Setor&Tarik Tunai", "Fasilitas": "Belum Include listrik", "Mobilitas": "Sepi", "LuasATM": 3.0, "LuasBangunan": 2084.0, "LuasTanah": 2084, "Tahun": 2006.0, "NilaiBooth": 3440000, "GIM": 0.4914285714}, {"No": 18.0, "Pencari": null, "Nama": "ATM BNI SPBU 44.557.10", "Alamat": "Jl. Wates No.Km 11, Bandut Lor, Argorejo, Kec. Sedayu, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55752", "Koordinat": null, "Tarif": 13000000.0, "Jenis": null, "Fasilitas": "Daya Listrik: 2750 w", "Mobilitas": null, "LuasATM": 4.0, "LuasBangunan": null, "LuasTanah": 3.0, "Tahun": null, "NilaiBooth": null, "GIM": null}, {"No": 19.0, "Pencari": null, "Nama": "ATM Mandiri SPBU 44.557.10", "Alamat": "Jl. Wates No.Km 11, Bandut Lor, Argorejo, Kec. Sedayu, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55753", "Koordinat": null, "Tarif": 13125000.0, "Jenis": null, "Fasilitas": "Daya Listrik: 2750 w", "Mobilitas": null, "LuasATM": 4.0, "LuasBangunan": null, "LuasTanah": 3.0, "Tahun": null, "NilaiBooth": null, "GIM": null}, {"No": 20.0, "Pencari": null, "Nama": "ATM Bank CIMB NIAGA SPBU 44.557.11", "Alamat": "Jl. Wates No.Km 11, Bandut Lor, Argorejo, Kec. Sedayu, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55754", "Koordinat": null, "Tarif": 16000000.0, "Jenis": null, "Fasilitas": "Daya Listrik: 1300 w", "Mobilitas": null, "LuasATM": 4.0, "LuasBangunan": null, "LuasTanah": 3.0, "Tahun": null, "NilaiBooth": null, "GIM": null}, {"No": 21.0, "Pencari": null, "Nama": "ATM BSI 44.557.12", "Alamat": "Jl. Wates No.Km 11, Bandut Lor, Argorejo, Kec. Sedayu, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55755", "Koordinat": null, "Tarif": 18316665.0, "Jenis": null, "Fasilitas": "Daya Listrik: 2200 w", "Mobilitas": null, "LuasATM": 4.0, "LuasBangunan": null, "LuasTanah": 4.0, "Tahun": null, "NilaiBooth": null, "GIM": null}, {"No": 22.0, "Pencari": "Laila", "Nama": "ATM BNI SPBU Pertamina 44.552.10", "Alamat": "Jl. Laksda Adisucipto No.32, Ambarukmo, Caturtunggal, Kec. Depok, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55281, Indonesia", "Koordinat": "-7.78363, 110.40658", "Tarif": 10000000.0, "Jenis": "Tarik tunai", "Fasilitas": "Daya Listrik: 2200 w", "Mobilitas": "Sepi", "LuasATM": 9.0, "LuasBangunan": 224.0, "LuasTanah": 8.0, "Tahun": 2017.0, "NilaiBooth": 21924000, "GIM": 2.1924}, {"No": 23.0, "Pencari": "Laila", "Nama": "ATM BNI SPBU Pertamina 44.552.07 Ambarketawang", "Alamat": "Jl. Raya Jogja - Wates KM. 06, Ambarketawang, Gamping. Kab. Sleman, DI Yogyakarta", "Koordinat": "-7.8028, 110.31317", "Tarif": 13000000.0, "Jenis": "Tarik tunai", "Fasilitas": "Daya Listrik: 1200 w", "Mobilitas": "Sedang", "LuasATM": 4.0, "LuasBangunan": 306.0, "LuasTanah": 306, "Tahun": 2017.0, "NilaiBooth": 9744000, "GIM": 0.7495384615}, {"No": 24.0, "Pencari": "Laila", "Nama": "ATM BNI SPBU Pertamina Suronegaran Purworejo Kota", "Alamat": "JL. URIP SUMOHARJO KEL. PURWOREJO, KAB. PURWOREJO. Kab. Purworejo, Jawa Tengah", "Koordinat": "-7.70742, 110.01499", "Tarif": 18333333.0, "Jenis": "Tarik tunai", "Fasilitas": "Daya Listrik: 2200 w", "Mobilitas": "Sedang", "LuasATM": 16.0, "LuasBangunan": 137.0, "LuasTanah": 16.0, "Tahun": 2019.0, "NilaiBooth": 33120000, "GIM": 1.806545487}, {"No": 25.0, "Pencari": null, "Nama": "AT BTN Pertamina Gas Station 44.555.36", "Alamat": "Kaliurang St No.8, Besi, Sardonoharjo, Ngaglik, Sleman Regency, Special Region of Yogyakarta 55582", "Koordinat": null, "Tarif": 16200000.0, "Jenis": null, "Fasilitas": "Daya Listrik: 1200 w", "Mobilitas": null, "LuasATM": 18.0, "LuasBangunan": null, "LuasTanah": 18.0, "Tahun": null, "NilaiBooth": null, "GIM": null}, {"No": 26.0, "Pencari": "Kaka", "Nama": "SPBU Pertamina 44.557.10 Candimas Bank Mandiri", "Alamat": "Jl. Wates No.Km 11, Bandut Lor, Argorejo, Sedayu, Bantul, Daerah Istimewa Yogyakarta", "Koordinat": "-7.812879374538896, 110.26693261712262", "Tarif": 13125000.0, "Jenis": "Tarik Tunai", "Fasilitas": "Daya Listrik: 2750W", "Mobilitas": "Ramai", "LuasATM": 4.0, "LuasBangunan": 100, "LuasTanah": 97.1244, "Tahun": 2012.0, "NilaiBooth": 7338666.667, "GIM": 0.5591365079}, {"No": 27.0, "Pencari": "Egi", "Nama": "ATM BTNÂ SPBU 4455106Â JL.RAYA KADIPIRO", "Alamat": "Wates St No.KM.3, Kdipiro, Ngestiharjo, Kasihan, Bantul Regency, Special Region of Yogyakarta 55184", "Koordinat": "-7.80056, 110.34511", "Tarif": 17500000.0, "Jenis": "Tarik Tunai", "Fasilitas": "Listrik 2200W", "Mobilitas": "Ramai", "LuasATM": 25.0, "LuasBangunan": 240.0, "LuasTanah": 240, "Tahun": 2013, "NilaiBooth": 48733333.33, "GIM": 2.784761905}, {"No": 28.0, "Pencari": "Egi", "Nama": "ATM BTN SPBU 4455709 JL. PARANGTRITIS KM 15", "Alamat": "Jl. Parangtritis No.KM 15 2, RW.2, Kategan, Patalan, Kec. Jetis, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55781", "Koordinat": "-7.92948, 110.34812", "Tarif": 17000000.0, "Jenis": "Tarik Tunai", "Fasilitas": "Daya Listrik: 1300 w", "Mobilitas": "Ramai", "LuasATM": 2.0, "LuasBangunan": 174.0, "LuasTanah": 174, "Tahun": 2010, "NilaiBooth": 3210666.667, "GIM": 0.1888627451}, {"No": 29.0, "Pencari": "Egi", "Nama": "ATM BCAÂ SPBU 4455716Â Jl. Jejeran Pleret Kel. Pleret Kec. Pleret egi", "Alamat": "4CJ2+7QQ, Jl. Jejeran - Pleret, Keputren, Pleret, Kec. Pleret, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55791", "Koordinat": "-7.86927, 110.40199", "Tarif": 11000000.0, "Jenis": "Tarik Tunai", "Fasilitas": " Listrik 2200W", "Mobilitas": "Sedang", "LuasATM": 2.0, "LuasBangunan": 230.0, "LuasTanah": 230, "Tahun": 2020, "NilaiBooth": 5504000, "GIM": 0.5003636364}, {"No": 30.0, "Pencari": null, "Nama": "Bank Mega ATM Kyai Mojo Gas Station", "Alamat": null, "Koordinat": null, "Tarif": null, "Jenis": null, "Fasilitas": null, "Mobilitas": null, "LuasATM": null, "LuasBangunan": null, "LuasTanah": null, "Tahun": null, "NilaiBooth": null, "GIM": null}, {"No": 31.0, "Pencari": "Karyn", "Nama": "ATM BTN, Mandiri, CIMB Pertamina Petrol Station 44.551.18", "Alamat": "Jl. Parangtritis No.KM. 5.2, Pandes, Panggungharjo, Kec. Sewon, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55188", "Koordinat": "-7.84485, 110.36099", "Tarif": 25000000.0, "Jenis": "Tarik tunai", "Fasilitas": "Daya listrik : 11000 Watt", "Mobilitas": "Sedang", "LuasATM": 4.0, "LuasBangunan": 4.0, "LuasTanah": 4.0, "Tahun": 2016, "NilaiBooth": 9173333.333, "GIM": 0.3669333333}, {"No": 32.0, "Pencari": "Karyn", "Nama": "ATM Bank BPD DIY Pertamina Gas Station 44.556.02", "Alamat": "Jl. KH Ahmad Dahlan, Dipan, Wates, Kec. Wates, Kabupaten Kulon Progo, Daerah Istimewa Yogyakarta 55651", "Koordinat": "-7.86714, 110.1498", "Tarif": 14600000.0, "Jenis": "Tarik tunai", "Fasilitas": "Include listrik", "Mobilitas": "Ramai", "LuasATM": 9.0, "LuasBangunan": 9.0, "LuasTanah": 9.0, "Tahun": 2012, "NilaiBooth": 0, "GIM": 0}, {"No": 33.0, "Pencari": "Vanda", "Nama": "ATM BCA SPBU 41.551.01 Baciro", "Alamat": "Jl. Kompol Bambang Suprapto, Baciro, Kec. Gondokusuman, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55225", "Koordinat": "-7.790202033472637, 110.37988808465633", "Tarif": 17000000.0, "Jenis": "Tarik tunai", "Fasilitas": "Include listrik", "Mobilitas": "Ramai", "LuasATM": 4.0, "LuasBangunan": 466.0, "LuasTanah": 466.0, "Tahun": 2010.0, "NilaiBooth": 6234666.667, "GIM": 0.366745098}, {"No": 34.0, "Pencari": null, "Nama": "Teras Malioboro I", "Alamat": "Jl. Margo Mulyo, Ngupasan, Kec. Gondomanan, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55122", "Koordinat": "-7.798666436223447, 110.36473986380429", "Tarif": 11000000.0, "Jenis": "Setor tarik", "Fasilitas": "Tidak include listrik", "Mobilitas": "Ramai", "LuasATM": 10.5, "LuasBangunan": 362.0, "LuasTanah": 362.0, "Tahun": 2006.0, "NilaiBooth": 11690000, "GIM": 1.062727273}, {"No": 35.0, "Pencari": "Vanda", "Nama": "Purnama Bantul", "Alamat": "Jl. Pramuka No.3, Melikan Kidul, Bantul, Kec. Bantul, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55711", "Koordinat": null, "Tarif": 13000000.0, "Jenis": null, "Fasilitas": "Tidak include listrik", "Mobilitas": "Ramai", "LuasATM": 3.0, "LuasBangunan": 343.0, "LuasTanah": 343.0, "Tahun": 2007.0, "NilaiBooth": 3784000, "GIM": 0.2910769231}, {"No": 36.0, "Pencari": "Vanda", "Nama": "ATM BCA SPBU 44.558.04 Bulurejo", "Alamat": "Keringan Kidul, Bulurejo, Kec. Semin, Kabupaten Gunungkidul, Daerah Istimewa Yogyakarta 55854", "Koordinat": "-7.856279, 110.737167", "Tarif": 8000000.0, "Jenis": "Setor tarik", "Fasilitas": "Include listrik", "Mobilitas": "Sedang", "LuasATM": 6.0, "LuasBangunan": 258.0, "LuasTanah": 258.0, "Tahun": 2006.0, "NilaiBooth": 0, "GIM": 0}, {"No": 37.0, "Pencari": "Vanda", "Nama": "ATM BRI SPBU 44.558.12 Duwet", "Alamat": "SPBU Pertamina 44.558.12, Jl. Baron No.16, Dungabah II, Duwet, Kec. Wonosari, Kabupaten Gunungkidul, Daerah Istimewa Yogyakarta 55851", "Koordinat": "-7.997993,110.592310", "Tarif": 10000000.0, "Jenis": "Tarik tunai", "Fasilitas": "Include listrik", "Mobilitas": "Sedang", "LuasATM": 4.0, "LuasBangunan": 280.0, "LuasTanah": 280.0, "Tahun": 2014.0, "NilaiBooth": 0, "GIM": 0}, {"No": 38.0, "Pencari": "Vanda", "Nama": "ATM BCA SPBU 44.558.12 Duwet", "Alamat": "SPBU Pertamina 44.558.12, Jl. Baron No.16, Dungabah II, Duwet, Kec. Wonosari, Kabupaten Gunungkidul, Daerah Istimewa Yogyakarta 55852", "Koordinat": "-7.997993,110.592310", "Tarif": 10000000.0, "Jenis": "Tarik tunai", "Fasilitas": "Include listrik", "Mobilitas": "Sedang", "LuasATM": 4.0, "LuasBangunan": 280.0, "LuasTanah": 280.0, "Tahun": 2014.0, "NilaiBooth": 0, "GIM": 0}, {"No": 39.0, "Pencari": "Vanda", "Nama": "ATM Mandiri SPBU 44.558.12 Duwet", "Alamat": "SPBU Pertamina 44.558.12, Jl. Baron No.16, Dungabah II, Duwet, Kec. Wonosari, Kabupaten Gunungkidul, Daerah Istimewa Yogyakarta 55853", "Koordinat": "-7.997993,110.592310", "Tarif": 10000000.0, "Jenis": "Tarik tunai", "Fasilitas": "Include listrik", "Mobilitas": "Sedang", "LuasATM": 4.0, "LuasBangunan": 280.0, "LuasTanah": 280.0, "Tahun": 2014.0, "NilaiBooth": 0, "GIM": 0}, {"No": 40.0, "Pencari": "Vanda", "Nama": "ATM Bank DIY SPBU 44.558.12 Duwet", "Alamat": "SPBU Pertamina 44.558.12, Jl. Baron No.16, Dungabah II, Duwet, Kec. Wonosari, Kabupaten Gunungkidul, Daerah Istimewa Yogyakarta 55854", "Koordinat": "-7.997993,110.592310", "Tarif": 11000000.0, "Jenis": "Tarik tunai", "Fasilitas": "Include listrik", "Mobilitas": "Sedang", "LuasATM": 4.0, "LuasBangunan": 280.0, "LuasTanah": 280.0, "Tahun": 2014.0, "NilaiBooth": 0, "GIM": 0}, {"No": 41.0, "Pencari": "Mifta", "Nama": "Pertamina Petrol Station 44.557.11 Pucung", "Alamat": "48WR+VQ2, Area Sawah, Pendowoharjo, Kec. Sewon, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55186, Indonesia", "Koordinat": "-7.8530202, 110.3407233", "Tarif": 9000000.0, "Jenis": "tarik tunai", "Fasilitas": "Tidak include listrik", "Mobilitas": "Sepi", "LuasATM": 5.0, "LuasBangunan": 406.0, "LuasTanah": 406, "Tahun": 2007.0, "NilaiBooth": 6306666.667, "GIM": 0.7007407407}, {"No": 42.0, "Pencari": "Mifta", "Nama": "ATM BNI SPBU PEDAK", "Alamat": "SPBU 4455518, Jl. Kaliurang, Pedak, Sardonoharjo, Kec. Ngaglik, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55581", "Koordinat": "-7.7108102,110.4086803", "Tarif": 17000000.0, "Jenis": "tarik tunai", "Fasilitas": "Tidak include listrik", "Mobilitas": "Ramai", "LuasATM": 4.0, "LuasBangunan": 306.0, "LuasTanah": 306, "Tahun": 2009.0, "NilaiBooth": 6032000, "GIM": 0.3548235294}, {"No": 43.0, "Pencari": "Mifta", "Nama": "Pertamina SPBU Dukuh", "Alamat": "Jl. Magelang No.KM. 11, Dukuh, Tridadi, Kec. Sleman, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55511", "Koordinat": "-7.7084386,110.3547856", "Tarif": 14500000.0, "Jenis": "tarik tunai", "Fasilitas": "Tidak include listrik", "Mobilitas": "Sedang", "LuasATM": 6.0, "LuasBangunan": 406.5, "LuasTanah": 220.5, "Tahun": 2010.0, "NilaiBooth": 28491428.57, "GIM": 1.964926108}, {"No": 44.0, "Pencari": "Aqma", "Nama": "Indomaret Fresh Pandega Marta", "Alamat": "Jalan Pandega Marta No. 1 Sarimulyo Manggung, Manggung, Caturtunggal, Kec. Depok, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55281, Indonesia", "Koordinat": "-7.754546748481537, 110.3826021081396", "Tarif": 24000000.0, "Jenis": "tarik tunai", "Fasilitas": "include listrik", "Mobilitas": "Ramai", "LuasATM": 4.0, "LuasBangunan": 235.0, "LuasTanah": 7179.0, "Tahun": 2013.0, "NilaiBooth": 9860000, "GIM": 0.4108333333}, {"No": 45.0, "Pencari": "Aqma", "Nama": "Indomaret Piere Tendean", "Alamat": "Jl. Kapten Piere Tendean No.36, Wirobrajan, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55252, Indonesia", "Koordinat": "-7.804395036397719, 110.35097035828854", "Tarif": 24000000.0, "Jenis": "tarik tunai", "Fasilitas": "include listrik", "Mobilitas": "Ramai", "LuasATM": 4.0, "LuasBangunan": 77.0, "LuasTanah": 94.0, "Tahun": 2012.0, "NilaiBooth": 8906666.667, "GIM": 0.3711111111}, {"No": 46.0, "Pencari": "Aqma", "Nama": "Indomaret Jetis", "Alamat": "Jl. Pakuningratan No.7, Cokrodiningratan, Kec. Jetis, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55233, Indonesia", "Koordinat": "-7.7804902575893236, 110.3610235064897", "Tarif": 24000000.0, "Jenis": "tarik tunai", "Fasilitas": "include listrik", "Mobilitas": "Ramai", "LuasATM": 4.0, "LuasBangunan": 350.0, "LuasTanah": 394.0, "Tahun": 204.0, "NilaiBooth": -997546666.7, "GIM": -41.56444444}, {"No": 47.0, "Pencari": "Aqma", "Nama": "Indomaret Ring Road Monjali", "Alamat": "69XC+F5G, Jl. Ring Road Utara, Nandan, Sariharjo, Kec. Ngaglik, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55581, Indonesia", "Koordinat": "-7.751019529641879, 110.37046682420478", "Tarif": 30000000.0, "Jenis": "tarik tunai", "Fasilitas": "include listrik", "Mobilitas": "Ramai", "LuasATM": 4.0, "LuasBangunan": 178.0, "LuasTanah": 308.0, "Tahun": 2012.0, "NilaiBooth": 9280000, "GIM": 0.3093333333}, {"No": 48.0, "Pencari": "Raka", "Nama": "ATM Bank Mandiri SPBU 4457410", "Alamat": "SPBU Pertamina Jalan Yogyakarta-Solo, Klepu, Ceper, Mondokan, Klepu, Klaten, Kabupaten Klaten", "Koordinat": "-7.6627018, 110.6691070", "Tarif": 12000000.0, "Jenis": "Tarik Tunai", "Fasilitas": "Include Listrik 2200w", "Mobilitas": "Sedang", "LuasATM": 3.0, "LuasBangunan": 9.0, "LuasTanah": 9.0, "Tahun": 2018.0, "NilaiBooth": 0, "GIM": 0}, {"No": 49.0, "Pencari": "Raka", "Nama": "ATM Bank BRI SPBU 4355218-IN-002", "Alamat": "Jl. Ring Road Utara No.81, Mlati Krajan, Sendangadi, Kec. Mlati, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55284", "Koordinat": "-7.7467991, 110.3540279", "Tarif": 22000000.0, "Jenis": "Tarik Tunai", "Fasilitas": "Include Listrik 2500w", "Mobilitas": "Sedang", "LuasATM": 30.0, "LuasBangunan": 30.0, "LuasTanah": 30.0, "Tahun": 2017.0, "NilaiBooth": 73080000, "GIM": 3.321818182}, {"No": 50.0, "Pencari": "Raka", "Nama": "ATM Bank Mandiri 4355218-IN-010", "Alamat": "Jl. Ring Road Utara No.81, Mlati Krajan, Sendangadi, Kec. Mlati, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55284", "Koordinat": "-7.7468257, 110.3540373", "Tarif": 24000000.0, "Jenis": "Tarik Tunai", "Fasilitas": "Include Listrik", "Mobilitas": "Sedang", "LuasATM": 1.0, "LuasBangunan": 1.0, "LuasTanah": 1.0, "Tahun": 2017.0, "NilaiBooth": 2436000, "GIM": 0.1015}, {"No": 51.0, "Pencari": "Juan", "Nama": "ATM BNI Gaading Mas ", "Alamat": "Jl. Laksda Adisucipto No.32, Ambarukmo, Caturtunggal, Kec. Depok, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55281, Indonesia", "Koordinat": "-7.7621362115716845, 110.38014990000913", "Tarif": 15000000.0, "Jenis": "Setor tarik", "Fasilitas": "Include Listrik", "Mobilitas": "Ramai", "LuasATM": 12.0, "LuasBangunan": 631.0, "LuasTanah": 631.0, "Tahun": 2012.0, "NilaiBooth": 22272000, "GIM": 1.4848}, {"No": 52.0, "Pencari": "Juan", "Nama": "ATM Mandiri", "Alamat": "Jl. C. Simanjuntak No.31a, Terban, Kec. Gondokusuman, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55223", "Koordinat": "-7.7819815925957565, 110.37224783429443", "Tarif": 11000000.0, "Jenis": "Setor tarik", "Fasilitas": "Include Listrik 1000w", "Mobilitas": "Ramai", "LuasATM": 1.0, "LuasBangunan": 52.0, "LuasTanah": 52.0, "Tahun": 2006.0, "NilaiBooth": 1113333.333, "GIM": 0.1012121212}, {"No": 53.0, "Pencari": "Juan", "Nama": "ATM BNI UGD RS Dr. Soetarto", "Alamat": "Jl. Juadi No.19, Kotabaru, Kec. Gondokusuman, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55224", "Koordinat": "-7.786010309709618, 110.37663124968122", "Tarif": 17000000.0, "Jenis": "Setor tarik", "Fasilitas": "Include Listrik", "Mobilitas": "Sedang", "LuasATM": 9.0, "LuasBangunan": 9.0, "LuasTanah": 9.0, "Tahun": 2018.0, "NilaiBooth": 22044000, "GIM": 1.296705882}, {"No": 54.0, "Pencari": "BCA", "Nama": "BCA UKDW", "Alamat": "Jl. Dr. Wahidin Sudirohusodo No.5-25, Kotabaru, Kec. Gondokusuman, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55222", "Koordinat": "-7.7857691,110.3782611", "Tarif": 22500000.0, "Jenis": "ATM Tarik Tunai", "Fasilitas": "Tidak Include Listrik", "Mobilitas": "Ramai", "LuasATM": 4.2, "LuasBangunan": 1152, "LuasTanah": 384.0, "Tahun": 2006.0, "NilaiBooth": 15156000, "GIM": 0.6736}, {"No": 55.0, "Pencari": "Danamon", "Nama": "Danamon UKDW", "Alamat": "Jl. Dr. Wahidin Sudirohusodo No.5-26, Kotabaru, Kec. Gondokusuman, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55213", "Koordinat": "-7.7857061,110.3786268", "Tarif": 26666664.0, "Jenis": "ATM Tarik Tunai", "Fasilitas": "Tidak Include Listrik", "Mobilitas": "Ramai", "LuasATM": 3.2, "LuasBangunan": 1152, "LuasTanah": 384.0, "Tahun": 2006.0, "NilaiBooth": 11547428.57, "GIM": 0.4330286147}, {"No": 56.0, "Pencari": "Bank Papua", "Nama": "Bank Papua UKDW", "Alamat": "Jl. Dr. Wahidin Sudirohusodo No.5-26, Kotabaru, Kec. Gondokusuman, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55213", "Koordinat": "-7.7859426,110.3783062", "Tarif": 30000000.0, "Jenis": "ATM Tarik Tunai", "Fasilitas": "Tidak Include Listrik", "Mobilitas": "Ramai", "LuasATM": 3.36, "LuasBangunan": 1152, "LuasTanah": 384.0, "Tahun": 2006.0, "NilaiBooth": 12124800, "GIM": 0.40416}, {"No": 57.0, "Pencari": "Aura", "Nama": "SPBU 4155202", "Alamat": "Jl. HOS Cokroaminoto No.199, Tegalrejo, Tegalrejo, Kota Yogyakarta, DIY", "Koordinat": "-7.785582987802078, 110.35291456236804", "Tarif": 21000000.0, "Jenis": "Setor tarik", "Fasilitas": "Include listrik", "Mobilitas": "Ramai", "LuasATM": 2.0, "LuasBangunan": 330, "LuasTanah": 330, "Tahun": 2006.0, "NilaiBooth": 24226666.67, "GIM": 1.153650794}, {"No": 58.0, "Pencari": "Laila", "Nama": "SPBU 4455519", "Alamat": "Jl. Magelang No.204, Mlati Glondong, Sendangadi, Kec. Mlati, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55285", "Koordinat": "-7.73882, 110.3626", "Tarif": 15000000.0, "Jenis": "Tarik tunai", "Fasilitas": "2.200 wat", "Mobilitas": "Sepi", "LuasATM": 2.0, "LuasBangunan": 170.0, "LuasTanah": 170, "Tahun": 2017.0, "NilaiBooth": 4872000, "GIM": 0.3248}, {"No": 59.0, "Pencari": "Laila", "Nama": "ATM BRI SPBU Pertamina 44.552.10", "Alamat": "Jl. Laksda Adisucipto No.32, Ambarukmo, Caturtunggal, Kec. Depok, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55281, Indonesia", "Koordinat": "-7.78363, 110.40658", "Tarif": 12500000.0, "Jenis": "Tarik tunai", "Fasilitas": "2.200 wat", "Mobilitas": "Sepi", "LuasATM": 9.0, "LuasBangunan": 224.0, "LuasTanah": 224, "Tahun": 2017.0, "NilaiBooth": 21924000, "GIM": 1.75392}], "ugm": [{"No": 1.0, "Lokasi": "Bank Mandiri FH", "LuasATM": 2.0, "LuasTapak": 1392.0, "Lantai": 3.0, "LuasBangunan": 4176, "Tahun": 2004.0, "UmurEk": 45.0, "Sewa": 16000000, "NilaiATM": 10105707.49, "GIM": 0.6316067182}, {"No": 2.0, "Lokasi": "Bank Mandiri FEB", "LuasATM": 1.2, "LuasTapak": 452.8, "Lantai": 8.0, "LuasBangunan": 3622.4, "Tahun": 2011.0, "UmurEk": 55.0, "Sewa": 6425850, "NilaiATM": 10806838.69, "GIM": 1.681775748}, {"No": 3.0, "Lokasi": "Bank Mandiri RSA", "LuasATM": 3.24, "LuasTapak": 9282.5, "Lantai": 5.0, "LuasBangunan": 46412.5, "Tahun": 2010.0, "UmurEk": 55, "Sewa": 13375000, "NilaiATM": 9601651.645, "GIM": 0.7178804968}, {"No": 4.0, "Lokasi": "Bank Mandiri FAPET", "LuasATM": 1.0, "LuasTapak": 875, "Lantai": 1.0, "LuasBangunan": 875, "Tahun": 1982.0, "UmurEk": 30.0, "Sewa": 15000000, "NilaiATM": 15854610.77, "GIM": 1.056974051}, {"No": 5.0, "Lokasi": "Bank BPD DIY RSA", "LuasATM": 1.65, "LuasTapak": 9282.5, "Lantai": 5.0, "LuasBangunan": 46412.5, "Tahun": 2010.0, "UmurEk": 55, "Sewa": 20000000, "NilaiATM": 4842587.147, "GIM": 0.2421293574}, {"No": 6.0, "Lokasi": "Bank BNI RSA", "LuasATM": 1.27, "LuasTapak": 9282.5, "Lantai": 5.0, "LuasBangunan": 46412.5, "Tahun": 2010.0, "UmurEk": 55, "Sewa": 18122642, "NilaiATM": 3727324.653, "GIM": 0.2056722553}, {"No": 7.0, "Lokasi": "Bank Mandiri FT", "LuasATM": 1.1, "LuasTapak": 749.0, "Lantai": 5.0, "LuasBangunan": 3745, "Tahun": 1997.0, "UmurEk": 55, "Sewa": 8000000, "NilaiATM": 4502197.582, "GIM": 0.5627746977}, {"No": 8.0, "Lokasi": "Bank Mandiri FKG", "LuasATM": 1.35, "LuasTapak": 1011.0, "Lantai": 6.0, "LuasBangunan": 6066, "Tahun": 2003.0, "UmurEk": 55, "Sewa": 21175000, "NilaiATM": 7640668.288, "GIM": 0.3608343938}, {"No": 9.0, "Lokasi": "Bank BNI FAPET", "LuasATM": 1.0, "LuasTapak": 875.0, "Lantai": 1.0, "LuasBangunan": 875, "Tahun": 1982.0, "UmurEk": 30.0, "Sewa": 20000000, "NilaiATM": 15154610.77, "GIM": 0.7577305383}, {"No": 10.0, "Lokasi": "Bank BNI FKG", "LuasATM": 1.4, "LuasTapak": 2521.0, "Lantai": 1.0, "LuasBangunan": 2521, "Tahun": 2003.0, "UmurEk": 30.0, "Sewa": 5807333.333, "NilaiATM": 20877800.38, "GIM": 3.595075258}, {"No": 11.0, "Lokasi": "Bank BSI RSA", "LuasATM": 3.0, "LuasTapak": 9282.5, "Lantai": 5.0, "LuasBangunan": 46412.5, "Tahun": 2010.0, "UmurEk": 55.0, "Sewa": 17000000, "NilaiATM": 8461846.761, "GIM": 0.4977556918}]};
+</script>
+<script>
+/* ====================== DATA: MEMBERS ====================== */
+const MEMBERS = [
+  {nim:"23/517576/SV/22797", name:"KAKA SEPTI DWI ASTUTI"},
+  {nim:"24/533840/SV/23944", name:"AURA NURLIA ZULKARNAEN"},
+  {nim:"24/533943/SV/23960", name:"VANDA MINERVA MAULIDIA"},
+  {nim:"24/534132/SV/23981", name:"EFRATA JUAN IMANUEL HASIBUAN"},
+  {nim:"24/534200/SV/24006", name:"KARYNIA PUTRI LANGITHARI"},
+  {nim:"24/534249/SV/24018", name:"LAILA FADHILAH AKBAR"},
+  {nim:"24/534405/SV/24036", name:"AQMA AIDHA FATIKHA KHOIRUN NISA"},
+  {nim:"24/534585/SV/24063", name:"E.F. ANUGRAH PUTRA"},
+  {nim:"24/534642/SV/24070", name:"AIDEA AYUMI"},
+  {nim:"24/535201/SV/24172", name:"KHENYA MULIA SUSANTY"},
+  {nim:"24/535599/SV/24271", name:"RAKA HARY ATMADJA"},
+  {nim:"24/536040/SV/24366", name:"KARIN FATIKA NARESWARI"},
+  {nim:"24/538252/SV/24480", name:"MIFTA KHUROKHMAH"},
+];
+
+/* ====================== HELPERS ====================== */
+const rp = n => (n===null||n===undefined||isNaN(n)) ? "—" : "Rp " + Math.round(n).toLocaleString("id-ID");
+const fnum = (n,d=0) => (n===null||n===undefined||isNaN(n)) ? "—" : Number(n).toLocaleString("id-ID",{minimumFractionDigits:d,maximumFractionDigits:d});
+const AV_COLORS = ["#013D5B","#1C7C54","#C07A22","#004A74","#15633F","#DD8E2A","#012E47","#2C9C6C"];
+function initials(name){
+  const p = name.replace(/[^A-Za-z. ]/g,"").split(/\s+/).filter(Boolean);
+  return ((p[0]?.[0]||"")+(p[1]?.[0]||p[0]?.[1]||"")).toUpperCase();
+}
+
+/* ====================== NAVIGATION ====================== */
+const chartsInit = {};
+function showPage(id){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("show"));
+  document.getElementById("page-"+id).classList.add("show");
+  document.querySelectorAll(".nav__links a").forEach(a=>a.classList.toggle("active",a.dataset.page===id));
+  window.scrollTo({top:0,behavior:"instant"});
+  document.getElementById("navlinks").classList.remove("open");
+  if(id==="beranda" && !chartsInit.beranda){ buildBerandaCharts(); chartsInit.beranda=true; }
+  if(id==="database" && !chartsInit.database){ /* table already built */ }
+}
+document.querySelectorAll(".nav__links a").forEach(a=>a.addEventListener("click",()=>showPage(a.dataset.page)));
+document.getElementById("burger").addEventListener("click",()=>document.getElementById("navlinks").classList.toggle("open"));
+
+/* ====================== TEAM ====================== */
+(function buildTeam(){
+  const g = document.getElementById("teamGrid");
+  g.innerHTML = MEMBERS.map((m,i)=>`
+    <div class="member">
+      <div class="av" style="background:linear-gradient(150deg,${AV_COLORS[i%AV_COLORS.length]},${AV_COLORS[(i+3)%AV_COLORS.length]})">${initials(m.name)}</div>
+      <div class="mi"><div class="mn">${m.name}</div><div class="nim">${m.nim}</div></div>
+    </div>`).join("");
+})();
+
+/* ====================== CALCULATOR (port dari Streamlit) ====================== */
+function calcCore(){
+  const luas_atm = +V("i_luasAtm"), luas_bangunan = +V("i_luasBgn"),
+        jumlah_lantai = +V("i_lantai"), luas_tanah_total = +V("i_luasTanah"),
+        umur_ekonomis = +V("i_jenisBgn"), harga_tanah_m2 = +V("i_hargaTanah"),
+        btb_baru = +V("i_btb"), tahun_dibangun = +V("i_tahun"),
+        mobilitas = V("i_mobilitas"), jenis_atm = V("i_jenisAtm"), jarak = +V("i_jarak");
+
+  const persen_efektif = jumlah_lantai===1 ? 1.0 : 0.7;
+  const luas_efektif = luas_bangunan * persen_efektif;
+  const tahun_sekarang = new Date().getFullYear();
+  const umur_aktual = Math.max(0, tahun_sekarang - tahun_dibangun);
+  const rasio_depresiasi = Math.min(1.0, umur_aktual / umur_ekonomis);
+  const depresiasi_total = (luas_bangunan * btb_baru) * rasio_depresiasi;
+
+  const GIM_DEF = {Ramai:2.4430, Sedang:1.7043, Sepi:2.8581};
+  const gim_default = GIM_DEF[mobilitas];
+
+  const adj_jenis = jenis_atm==="Tarik Tunai Saja" ? 1000000 : 0;
+  const adj_jarak = Math.max(0,(100 - jarak)*150000);
+  const total_penyesuaian = adj_jenis + adj_jarak;
+
+  const nilai_tanah_atm = luas_efektif>0 ? (luas_atm/luas_efektif)*luas_tanah_total*harga_tanah_m2 : 0;
+  const nilai_bgn_baru = luas_bangunan * btb_baru;
+  const nilai_bgn_bersih = nilai_bgn_baru - depresiasi_total;
+  const nilai_bgn_atm = luas_efektif>0 ? (luas_atm/luas_efektif)*nilai_bgn_bersih : 0;
+  const nilai_atm_total = nilai_tanah_atm + nilai_bgn_atm + total_penyesuaian;
+
+  return {luas_atm,luas_bangunan,jumlah_lantai,luas_tanah_total,umur_ekonomis,harga_tanah_m2,btb_baru,
+    tahun_dibangun,mobilitas,jenis_atm,jarak,persen_efektif,luas_efektif,tahun_sekarang,umur_aktual,
+    rasio_depresiasi,depresiasi_total,gim_default,adj_jenis,adj_jarak,total_penyesuaian,
+    nilai_tanah_atm,nilai_bgn_baru,nilai_bgn_bersih,nilai_bgn_atm,nilai_atm_total};
+}
+const V = id => document.getElementById(id).value;
+
+function recalc(){
+  const c = calcCore();
+  // hints
+  document.getElementById("h_efektif").textContent =
+    `Luas Efektif Bangunan (${Math.round(c.persen_efektif*100)}%): ${fnum(c.luas_efektif,2)} m²`;
+  document.getElementById("h_depr").textContent =
+    `Umur Aktual: ${c.umur_aktual} th · Depresiasi: ${(c.rasio_depresiasi*100).toFixed(1)}%`;
+
+  // param grid
+  document.getElementById("paramGrid").innerHTML = `
+    <div class="param"><div class="k">Luas Efektif Bangunan</div><div class="v">${fnum(c.luas_efektif,2)} <small>m²</small></div></div>
+    <div class="param"><div class="k">Nilai Proporsional Tanah</div><div class="v" style="font-size:17px">${rp(c.nilai_tanah_atm)}</div></div>
+    <div class="param"><div class="k">Nilai Proporsional Bangunan</div><div class="v" style="font-size:17px">${rp(c.nilai_bgn_atm)}</div></div>
+    <div class="param"><div class="k">Total Nilai Booth ATM</div><div class="v" style="font-size:17px;color:var(--green-700)">${rp(c.nilai_atm_total)}</div></div>`;
+
+  /* ---- KALKULATOR 1: GIM ---- */
+  const sewaK1 = +V("i_sewaK1");
+  const incK1 = V("i_listrikK1")==="Include Listrik";
+  const biayaListrikK1 = incK1 ? 3000000 : 0;
+  const pembagi = sewaK1 - biayaListrikK1;
+  const gimSteps = document.getElementById("gimSteps");
+  const gimFormula = document.getElementById("gimFormula");
+  if(pembagi>0){
+    const gim = c.nilai_atm_total / pembagi;
+    document.getElementById("r_gim").innerHTML = `${gim.toFixed(4)} <small>×</small>`;
+    gimSteps.innerHTML = `
+      <div class="step-row"><span class="sl"><b>A.</b> Nilai Proporsional Tanah</span><span class="sv">${rp(c.nilai_tanah_atm)}</span></div>
+      <div class="step-row"><span class="sl"><b>B.</b> Nilai Bangunan Terdepresiasi (${(c.rasio_depresiasi*100).toFixed(1)}%)</span><span class="sv">${rp(c.nilai_bgn_atm)}</span></div>
+      <div class="step-row"><span class="sl"><b>C.</b> Penyesuaian (jenis Rp ${fnum(c.adj_jenis)} + jarak Rp ${fnum(c.adj_jarak)})</span><span class="sv">${rp(c.total_penyesuaian)}</span></div>
+      <div class="step-row total"><span class="sl">Total Nilai Space ATM (Pembilang)</span><span class="sv">${rp(c.nilai_atm_total)}</span></div>
+      <div class="step-row"><span class="sl">Harga Sewa Aktual</span><span class="sv">${rp(sewaK1)}</span></div>
+      <div class="step-row"><span class="sl">Pengurangan Listrik</span><span class="sv">- ${rp(biayaListrikK1)}</span></div>
+      <div class="step-row"><span class="sl">Pembagi (Sewa Bersih)</span><span class="sv">${rp(pembagi)}</span></div>`;
+    gimFormula.innerHTML = `Nilai GIM = ${rp(c.nilai_atm_total)} ÷ ${rp(pembagi)} = <b>${gim.toFixed(4)} ×</b>`;
+  } else {
+    document.getElementById("r_gim").innerHTML = `⚠ Error`;
+    gimSteps.innerHTML = "";
+    gimFormula.innerHTML = "Harga sewa bersih pembagi harus lebih besar dari Rp 0.";
+  }
+
+  /* ---- KALKULATOR 2: SEWA ---- */
+  const metode = V("i_metode");
+  const gimInput = document.getElementById("i_gimVal");
+  if(metode==="auto"){ gimInput.value = c.gim_default.toFixed(4); gimInput.disabled = true; }
+  else { gimInput.disabled = false; }
+  const gimPasar = +gimInput.value;
+  const incK2 = V("i_listrikK2")==="Include Listrik";
+  const biayaListrikK2 = incK2 ? 3000000 : 0;
+  const sewaSteps = document.getElementById("sewaSteps");
+  const sewaFormula = document.getElementById("sewaFormula");
+  if(gimPasar>0){
+    const tarifMinus = c.nilai_atm_total / gimPasar;
+    const sewaPred = tarifMinus + biayaListrikK2;
+    document.getElementById("r_sewa").innerHTML = rp(sewaPred);
+    sewaSteps.innerHTML = `
+      <div class="step-row"><span class="sl">Nilai Space/Booth ATM</span><span class="sv">${rp(c.nilai_atm_total)}</span></div>
+      <div class="step-row"><span class="sl">Angka GIM Pasar (${c.mobilitas})</span><span class="sv">${gimPasar.toFixed(4)} ×</span></div>
+      <div class="step-row"><span class="sl"><b>A.</b> Tarif Sewa Bersih (h) = Nilai ÷ GIM</span><span class="sv">${rp(tarifMinus)}</span></div>
+      <div class="step-row"><span class="sl"><b>B.</b> Tambahan Biaya Listrik</span><span class="sv">+ ${rp(biayaListrikK2)}</span></div>
+      <div class="step-row total"><span class="sl">Estimasi Tarif Sewa / Tahun (i)</span><span class="sv">${rp(sewaPred)}</span></div>`;
+    sewaFormula.innerHTML = incK2
+      ? `i = h + Listrik = ${rp(tarifMinus)} + ${rp(biayaListrikK2)} = <b>${rp(sewaPred)}</b>`
+      : `i = h = ${rp(c.nilai_atm_total)} ÷ ${gimPasar.toFixed(4)} = <b>${rp(sewaPred)}</b>`;
+  } else {
+    document.getElementById("r_sewa").innerHTML = "⚠ Error";
+    sewaSteps.innerHTML=""; sewaFormula.innerHTML="GIM Pasar harus lebih besar dari 0.";
+  }
+}
+// wire inputs
+["i_luasAtm","i_luasBgn","i_lantai","i_luasTanah","i_jenisBgn","i_hargaTanah","i_btb","i_tahun",
+ "i_mobilitas","i_jenisAtm","i_jarak","i_sewaK1","i_listrikK1","i_metode","i_gimVal","i_listrikK2"]
+ .forEach(id=>{const el=document.getElementById(id); el.addEventListener("input",recalc); el.addEventListener("change",recalc);});
+// when mobilitas changes & metode is auto, sync gim
+document.getElementById("i_mobilitas").addEventListener("change",()=>{ if(V("i_metode")==="auto") recalc(); });
+// calc tabs
+document.querySelectorAll("[data-ctab]").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("[data-ctab]").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  document.getElementById("ctab-gim").style.display = b.dataset.ctab==="gim"?"block":"none";
+  document.getElementById("ctab-sewa").style.display = b.dataset.ctab==="sewa"?"block":"none";
+}));
+recalc();
+
+/* ====================== CHARTS ====================== */
+const C = {navy:'#013D5B',navy6:'#004A74',green:'#1C7C54',green5:'#2C9C6C',gold:'#E9A53D',gold6:'#DD8E2A',grey:'#B9C2CC',ink:'#19242F',muted:'#7E8893',line:'#E2D7C2',paper:'#FBF8F1'};
+function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
+const TIP={backgroundColor:'#012234',titleColor:'#fff',bodyColor:'#e9eef2',borderColor:hexA('#ffffff',.12),borderWidth:1,padding:11,cornerRadius:8,titleFont:{weight:'600'},boxPadding:4};
+if(window.Chart){
+  Chart.defaults.font.family="Inter, system-ui, sans-serif";
+  Chart.defaults.font.size=12.5; Chart.defaults.color=C.muted;
+}
+function buildBerandaCharts(){
+  if(!window.Chart) return;
+  const P = ATM_DATA.pasar, U = ATM_DATA.ugm;
+  // 1. GIM baseline by mobilitas
+  new Chart(document.getElementById("chGimMob"),{type:'bar',
+    data:{labels:['Ramai','Sedang','Sepi'],datasets:[{data:[2.4430,1.7043,2.8581],
+      backgroundColor:[hexA(C.green,.82),hexA(C.gold,.82),hexA(C.navy6,.82)],borderRadius:5,maxBarThickness:80}]},
+    options:{plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:x=>x.parsed.y.toFixed(4)+' ×'}}},
+      scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:hexA('#9aa6b2',.16)},ticks:{callback:v=>v+'×'}}}}});
+  // 2. Mobilitas doughnut
+  const mob={Ramai:0,Sedang:0,Sepi:0};
+  P.forEach(r=>{const m=(r.Mobilitas||"").trim();if(mob[m]!==undefined)mob[m]++;});
+  new Chart(document.getElementById("chMob"),{type:'doughnut',
+    data:{labels:['Ramai','Sedang','Sepi'],datasets:[{data:[mob.Ramai,mob.Sedang,mob.Sepi],
+      backgroundColor:[C.green,C.gold,C.navy6],borderColor:C.paper,borderWidth:3}]},
+    options:{cutout:'66%',plugins:{legend:{position:'bottom',labels:{usePointStyle:true,padding:16}},tooltip:TIP}}});
+  // 3. Tarif sewa histogram
+  const bins=[0,10,15,20,25,30,1e9], lbl=['<10jt','10–15jt','15–20jt','20–25jt','25–30jt','>30jt'], cnt=Array(6).fill(0);
+  P.forEach(r=>{const t=r.Tarif; if(!t)return; const jt=t/1e6;
+    for(let i=0;i<6;i++){if(jt>=bins[i]&&jt<bins[i+1]){cnt[i]++;break;}}});
+  new Chart(document.getElementById("chTarif"),{type:'bar',
+    data:{labels:lbl,datasets:[{data:cnt,backgroundColor:hexA(C.navy6,.8),borderRadius:4,maxBarThickness:60}]},
+    options:{plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:x=>x.parsed.y+' objek'}}},
+      scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:hexA('#9aa6b2',.16)},ticks:{precision:0}}}}});
+  // 4. UGM nilai vs sewa
+  new Chart(document.getElementById("chUgm"),{type:'bar',
+    data:{labels:U.map(r=>(r.Lokasi||'').replace('Bank ','')),
+      datasets:[
+        {label:'Nilai ATM (Rp)',data:U.map(r=>r.NilaiATM),backgroundColor:hexA(C.gold,.82),borderRadius:4},
+        {label:'Sewa/Tahun (Rp)',data:U.map(r=>r.Sewa),backgroundColor:hexA(C.green,.7),borderRadius:4}
+      ]},
+    options:{plugins:{legend:{position:'bottom',labels:{usePointStyle:true,padding:14}},tooltip:{...TIP,callbacks:{label:x=>x.dataset.label+': '+rp(x.parsed.y)}}},
+      scales:{x:{grid:{display:false},ticks:{maxRotation:50,minRotation:30,font:{size:10}}},
+        y:{grid:{color:hexA('#9aa6b2',.16)},ticks:{callback:v=>(v/1e6)+'jt'}}}}});
+}
+
+/* ====================== DATABASE TABLE ====================== */
+const DB_COLS = {
+  pasar:[
+    {k:"No",t:"No",num:true},
+    {k:"Nama",t:"Nama Objek"},
+    {k:"Pencari",t:"Pencari Data"},
+    {k:"Mobilitas",t:"Mobilitas",badge:true},
+    {k:"Jenis",t:"Jenis ATM"},
+    {k:"Tarif",t:"Tarif Sewa/Th",num:true,money:true},
+    {k:"LuasATM",t:"Luas ATM (m²)",num:true,dec:1},
+    {k:"LuasBangunan",t:"L. Bangunan (m²)",num:true,dec:0},
+    {k:"LuasTanah",t:"L. Tanah (m²)",num:true,dec:0},
+    {k:"NilaiBooth",t:"Nilai Booth ATM",num:true,money:true},
+    {k:"GIM",t:"GIM",num:true,dec:3},
+  ],
+  ugm:[
+    {k:"No",t:"No",num:true},
+    {k:"Lokasi",t:"Lokasi"},
+    {k:"LuasATM",t:"Luas ATM (m²)",num:true,dec:2},
+    {k:"Lantai",t:"Lantai",num:true,dec:0},
+    {k:"LuasBangunan",t:"L. Bangunan (m²)",num:true,dec:0},
+    {k:"Tahun",t:"Th Dibangun",num:true,dec:0},
+    {k:"UmurEk",t:"Umur Ekonomis",num:true,dec:0},
+    {k:"Sewa",t:"Sewa/Tahun",num:true,money:true},
+    {k:"NilaiATM",t:"Nilai ATM",num:true,money:true},
+    {k:"GIM",t:"GIM",num:true,dec:3},
+  ]
+};
+let dbState={tab:"pasar",sortKey:"No",sortDir:1,q:""};
+function dbRows(){
+  let rows = ATM_DATA[dbState.tab].slice();
+  if(dbState.q){
+    const q=dbState.q.toLowerCase();
+    rows=rows.filter(r=>JSON.stringify(Object.values(r)).toLowerCase().includes(q));
+  }
+  const k=dbState.sortKey;
+  rows.sort((a,b)=>{
+    let x=a[k],y=b[k];
+    if(typeof x==="number"||typeof y==="number"){x=x??-Infinity;y=y??-Infinity;return (x-y)*dbState.sortDir;}
+    return String(x||"").localeCompare(String(y||""))*dbState.sortDir;
+  });
+  return rows;
+}
+function cellVal(col,r){
+  let v=r[col.k];
+  if(v===null||v===undefined||v==="") return '<span style="color:var(--muted)">—</span>';
+  if(col.badge){const m=String(v).trim().toLowerCase();const cls=["ramai","sedang","sepi"].includes(m)?m:"na";return `<span class="badge ${cls}">${v}</span>`;}
+  if(col.money) return rp(v);
+  if(col.num) return fnum(v,col.dec||0);
+  return String(v);
+}
+function renderDB(){
+  const cols=DB_COLS[dbState.tab];
+  const thead=document.querySelector("#dbTable thead");
+  thead.innerHTML="<tr>"+cols.map(c=>{
+    const ar=dbState.sortKey===c.k?(dbState.sortDir>0?"▲":"▼"):"↕";
+    return `<th data-k="${c.k}" class="${c.num?'num':''}">${c.t}<span class="ar">${ar}</span></th>`;
+  }).join("")+"</tr>";
+  const rows=dbRows();
+  document.querySelector("#dbTable tbody").innerHTML=rows.map(r=>"<tr>"+cols.map(c=>
+    `<td class="${c.num?'num':''}">${cellVal(c,r)}</td>`).join("")+"</tr>").join("");
+  document.getElementById("dbCount").textContent=`Menampilkan ${rows.length} dari ${ATM_DATA[dbState.tab].length} objek.`;
+  thead.querySelectorAll("th").forEach(th=>th.addEventListener("click",()=>{
+    const k=th.dataset.k;
+    if(dbState.sortKey===k)dbState.sortDir*=-1; else {dbState.sortKey=k;dbState.sortDir=1;}
+    renderDB();
+  }));
+  buildDbMetrics();
+}
+function buildDbMetrics(){
+  const rows=ATM_DATA[dbState.tab];
+  const el=document.getElementById("dbMetrics");
+  if(dbState.tab==="pasar"){
+    const gims=rows.map(r=>r.GIM).filter(g=>g!==null&&!isNaN(g));
+    const tarif=rows.map(r=>r.Tarif).filter(t=>t);
+    const avgT=tarif.reduce((a,b)=>a+b,0)/tarif.length;
+    el.innerHTML=`
+      ${metric('m-navy','Σ','Total Objek',rows.length,'data pembanding')}
+      ${metric('m-gold','×','Baseline GIM Ramai','2,4430','setelah IQR')}
+      ${metric('m-green','Rp','Rata-rata Tarif Sewa',rp(avgT),'per tahun')}
+      ${metric('m-navy','%','Data ber-GIM',gims.length,'objek terhitung')}`;
+  } else {
+    const sewa=rows.map(r=>r.Sewa).filter(t=>t);
+    const avgS=sewa.reduce((a,b)=>a+b,0)/sewa.length;
+    const gims=rows.map(r=>r.GIM).filter(g=>g!==null&&!isNaN(g));
+    const avgG=gims.reduce((a,b)=>a+b,0)/gims.length;
+    el.innerHTML=`
+      ${metric('m-navy','Σ','Total Objek',rows.length,'ATM lingkungan UGM')}
+      ${metric('m-gold','×','Rata-rata GIM',avgG.toFixed(4),'objek UGM')}
+      ${metric('m-green','Rp','Rata-rata Sewa',rp(avgS),'per tahun')}
+      ${metric('m-navy','🏛','Institusi','UGM','Sekolah Vokasi')}`;
+  }
+}
+function metric(cls,ic,k,v,sub){
+  return `<div class="metric ${cls}"><div class="ico" style="font-family:var(--serif);font-weight:600">${ic}</div>
+    <div class="k">${k}</div><div class="v">${v}</div><div class="sub">${sub}</div></div>`;
+}
+document.querySelectorAll("[data-dtab]").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("[data-dtab]").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  dbState.tab=b.dataset.dtab; dbState.sortKey="No"; dbState.sortDir=1; dbState.q="";
+  document.getElementById("dbSearch").value="";
+  renderDB();
+}));
+document.getElementById("dbSearch").addEventListener("input",e=>{dbState.q=e.target.value;renderDB();});
+renderDB();
+
+/* ====================== BERANDA METRICS ====================== */
+(function berandaMetrics(){
+  const P=ATM_DATA.pasar, U=ATM_DATA.ugm;
+  document.getElementById("berandaMetrics").innerHTML=`
+    ${metric('m-navy','▦','Data Pembanding Pasar',P.length,'objek ATM komersial')}
+    ${metric('m-green','🏛','Data ATM UGM',U.length,'objek lingkungan kampus')}
+    ${metric('m-gold','×','Rentang Baseline GIM','1,70–2,86','per tingkat mobilitas')}
+    ${metric('m-navy','📐','Metode','GIM','Gross Income Multiplier')}`;
+})();
+
+</script>
+</body>
+</html>
